@@ -2,8 +2,9 @@ FROM node:20-bookworm-slim AS base
 
 WORKDIR /app
 
-RUN apt-get update \
-  && apt-get install -y --no-install-recommends python3 make g++ \
+# APT::Sandbox::User=root: rootless Docker hosts with a short subuid range have no uid 65534 (_apt).
+RUN apt-get -o APT::Sandbox::User=root update \
+  && apt-get -o APT::Sandbox::User=root install -y --no-install-recommends python3 make g++ \
   && rm -rf /var/lib/apt/lists/*
 
 COPY package*.json ./
@@ -23,6 +24,7 @@ EXPOSE 3001
 CMD ["npm", "run", "dev"]
 
 FROM deps-prod AS production
+ENV NODE_ENV=production
 COPY apps/server apps/server
 WORKDIR /app/apps/server
 EXPOSE 3001

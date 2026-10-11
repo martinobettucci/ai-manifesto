@@ -1,0 +1,29 @@
+name: ai-manifesto-spark
+
+# Deployment inside the Spark cell "manifesto-ia" (see docs/SPARK.md).
+# Configuration comes only from the cell: /etc/spark/env and /run/spark/secrets.
+# The Forge terminates TLS and routes manifesto-ia.org to the client on port 8080.
+
+services:
+  server:
+    build:
+      context: .
+      dockerfile: apps/server/Dockerfile
+      target: production
+    env_file:
+      - /etc/spark/env
+      - /run/spark/secrets
+    volumes:
+      - ./data:/app/data
+    restart: unless-stopped
+
+  client:
+    build:
+      context: .
+      dockerfile: apps/client/Dockerfile
+      target: production
+    ports:
+      - "8080:80"
+    depends_on:
+      - server
+    restart: unless-stopped
