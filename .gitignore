@@ -36,3 +36,6 @@ Thumbs.db
 data/*.sqlite
 data/*.sqlite-*
 !data/.gitkeep
+
+# Spark deployment dossier (infra addresses, jump host)
+docs/SPARK.md
